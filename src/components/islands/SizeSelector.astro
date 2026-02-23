@@ -1,0 +1,57 @@
+---
+/**
+ * Size Selector island.
+ * Each size is a link that redirects to the brand's PDP.
+ * Selecting a size opens the brand site — no local state.
+ */
+
+interface Variant {
+  size: string;
+  affiliateUrl: string;
+  available: boolean;
+}
+
+interface Props {
+  variants: Variant[];
+  brandName: string;
+  fallbackUrl: string;
+}
+
+const { variants, brandName, fallbackUrl } = Astro.props;
+---
+
+<div class="sizes" data-size-selector>
+  <p class="sizes__label">Select size on {brandName}</p>
+  <div class="sizes__grid" role="listbox" aria-label="Available sizes">
+    {variants.map((variant) => (
+      variant.available ? (
+        <a
+          href={variant.affiliateUrl || fallbackUrl}
+          class="sizes__option"
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          role="option"
+          data-size={variant.size}
+          aria-label={`Size ${variant.size} — opens ${brandName} website`}
+        >
+          {variant.size}
+        </a>
+      ) : (
+        <span
+          class="sizes__option sizes__option--unavailable"
+          role="option"
+          aria-disabled="true"
+          aria-label={`Size ${variant.size} — unavailable`}
+        >
+          {variant.size}
+        </span>
+      )
+    ))}
+  </div>
+  <div class="outbound-notice">
+    <svg class="outbound-notice__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M6 3H3v10h10v-3M9 1h6v6M15 1L7 9" />
+    </svg>
+    <span>Selecting a size takes you to {brandName}</span>
+  </div>
+</div>

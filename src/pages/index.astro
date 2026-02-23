@@ -1,0 +1,187 @@
+---
+/**
+ * Homepage — reads like a storefront, explains the promise.
+ * Links to The Uniform spec and key PDPs.
+ * No collections. No browsing by brand.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SlotCard from '../components/SlotCard.astro';
+import { getUniform } from '../lib/sanity';
+
+const uniform = await getUniform();
+const canonicalUrl = 'https://uniform.shop/';
+---
+
+<BaseLayout
+  title="Uniform — One Outfit. Every Day. No Decisions."
+  description="Uniform is a curated system of essential clothing. One pant, one tee, one shoe — each chosen for versatility, durability, and the ability to disappear into your day."
+  canonical={canonicalUrl}
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <h1 class="hero__title">One outfit.<br />Every day.<br />No decisions.</h1>
+      <p class="hero__subtitle">{uniform.description}</p>
+      <div class="hero__actions">
+        <a href="/the-uniform" class="btn btn--primary">See The Uniform</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slots Preview -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section__heading">The System</h2>
+      <p class="section__intro">Six slots. Six defaults. Every piece works with every other piece.</p>
+      <div class="product-grid">
+        {uniform.slots.map((slot) => (
+          <SlotCard slot={slot} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Philosophy -->
+  <section class="section philosophy">
+    <div class="container--narrow">
+      <h2 class="section__heading">The Philosophy</h2>
+      <p class="philosophy__text">{uniform.philosophy}</p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section">
+    <div class="container--narrow">
+      <h2 class="section__heading">How Uniform Works</h2>
+      <div class="how-it-works">
+        <div class="how-it-works__step">
+          <h3 class="how-it-works__number">01</h3>
+          <p class="how-it-works__text">We research and select one default product for each slot in the uniform.</p>
+        </div>
+        <div class="how-it-works__step">
+          <h3 class="how-it-works__number">02</h3>
+          <p class="how-it-works__text">We write honest editorial — pros, cons, fit notes, tradeoffs — so you know exactly what you're getting.</p>
+        </div>
+        <div class="how-it-works__step">
+          <h3 class="how-it-works__number">03</h3>
+          <p class="how-it-works__text">You buy directly from the brand. We never handle inventory, checkout, or returns.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section cta">
+    <div class="container--narrow cta__inner">
+      <h2 class="cta__title">Stop deciding. Start wearing.</h2>
+      <a href="/the-uniform" class="btn btn--outline">Explore The Uniform</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: var(--space-4xl) 0;
+    text-align: center;
+  }
+
+  .hero__inner {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .hero__title {
+    font-size: 2.75rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-lg);
+  }
+
+  @media (min-width: 768px) {
+    .hero__title {
+      font-size: 4rem;
+    }
+  }
+
+  .hero__subtitle {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--color-gray-600);
+    margin-bottom: var(--space-xl);
+  }
+
+  .hero__actions {
+    display: flex;
+    justify-content: center;
+  }
+
+  .section__heading {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-gray-400);
+    margin-bottom: var(--space-md);
+  }
+
+  .section__intro {
+    font-size: 1.125rem;
+    color: var(--color-gray-600);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .philosophy {
+    background-color: var(--color-gray-50);
+  }
+
+  .philosophy__text {
+    font-size: 1.25rem;
+    line-height: 1.7;
+    color: var(--color-gray-700);
+  }
+
+  .how-it-works {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  .how-it-works__step {
+    display: flex;
+    gap: var(--space-lg);
+    align-items: flex-start;
+  }
+
+  .how-it-works__number {
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--color-gray-200);
+    flex-shrink: 0;
+    width: 3rem;
+  }
+
+  .how-it-works__text {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-gray-700);
+    padding-top: 0.5rem;
+  }
+
+  .cta {
+    text-align: center;
+  }
+
+  .cta__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .cta__title {
+    font-size: 1.75rem;
+    font-weight: 500;
+  }
+</style>

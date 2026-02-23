@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found | Uniform"
+  description="This page doesn't exist."
+  canonical="https://uniform.shop/404"
+>
+  <section class="not-found">
+    <div class="container--narrow not-found__inner">
+      <h1 class="not-found__title">404</h1>
+      <p class="not-found__text">This page doesn't exist. The Uniform is simple — maybe you were looking for one of these:</p>
+      <nav class="not-found__links">
+        <a href="/" class="btn btn--outline">Homepage</a>
+        <a href="/the-uniform" class="btn btn--outline">The Uniform</a>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: var(--space-4xl) 0;
+    text-align: center;
+  }
+
+  .not-found__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .not-found__title {
+    font-size: 6rem;
+    font-weight: 500;
+    color: var(--color-gray-200);
+    line-height: 1;
+  }
+
+  .not-found__text {
+    font-size: 1.0625rem;
+    color: var(--color-gray-600);
+    max-width: 400px;
+  }
+
+  .not-found__links {
+    display: flex;
+    gap: var(--space-md);
+  }
+</style>

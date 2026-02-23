@@ -1,0 +1,20 @@
+{
+  "name": "uniform-shop",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "ingest": "node scripts/ingest-impact-feed.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "@sanity/client": "^6.0.0",
+    "@portabletext/to-html": "^2.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0"
+  }
+}

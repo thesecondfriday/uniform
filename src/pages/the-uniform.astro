@@ -1,0 +1,269 @@
+---
+/**
+ * The Uniform Spec Page — the authority hub.
+ * Explains the system. Lists each slot. Links to default PDPs.
+ * Every other page links back here.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import SlotCard from '../components/SlotCard.astro';
+import { getUniform } from '../lib/sanity';
+import { formatPrice } from '../lib/affiliate';
+import { breadcrumbJsonLd } from '../lib/seo';
+
+const uniform = await getUniform();
+const canonicalUrl = 'https://uniform.shop/the-uniform';
+
+const totalPrice = uniform.slots.reduce(
+  (sum, slot) => sum + slot.defaultProduct.price,
+  0
+);
+
+const jsonLd = [
+  breadcrumbJsonLd([
+    { name: 'Uniform', url: 'https://uniform.shop/' },
+    { name: 'The Uniform', url: canonicalUrl },
+  ]),
+];
+
+const slotSlugMap: Record<string, string> = {
+  pant: 'the-pant',
+  knit: 'the-knit',
+  tee: 'the-tee',
+  shoe: 'the-shoe',
+  outer: 'the-outer-layer',
+  jacket: 'the-jacket',
+};
+---
+
+<BaseLayout
+  title="The Uniform — Every Piece, Explained | Uniform"
+  description="The complete uniform system: six essential slots, each with one default product chosen for versatility and durability. No trends. No filler."
+  canonical={canonicalUrl}
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <Breadcrumb items={[
+      { label: 'Uniform', href: '/' },
+      { label: 'The Uniform' },
+    ]} />
+  </div>
+
+  <!-- Intro -->
+  <section class="section">
+    <div class="container--narrow">
+      <h1 class="spec__title">The Uniform</h1>
+      <p class="spec__description">{uniform.description}</p>
+      <div class="spec__meta">
+        <p class="spec__meta-item">
+          <span class="spec__meta-label">Pieces</span>
+          <span class="spec__meta-value">{uniform.slots.length}</span>
+        </p>
+        <p class="spec__meta-item">
+          <span class="spec__meta-label">Total cost</span>
+          <span class="spec__meta-value">{formatPrice(totalPrice)}</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slots -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section__heading">The Slots</h2>
+      <div class="product-grid">
+        {uniform.slots.map((slot) => (
+          <SlotCard slot={slot} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Slot Details -->
+  <section class="section">
+    <div class="container--narrow">
+      <h2 class="section__heading">Slot by Slot</h2>
+      {uniform.slots.map((slot) => (
+        <div class="slot-detail">
+          <div class="slot-detail__header">
+            <p class="slot-detail__type">{slot.type}</p>
+            <h3 class="slot-detail__name">
+              <a href={`/slots/${slotSlugMap[slot.type] || slot.slug}`}>{slot.name}</a>
+            </h3>
+          </div>
+          <p class="slot-detail__description">{slot.description}</p>
+          <p class="slot-detail__rationale">{slot.rationale}</p>
+          <div class="slot-detail__product">
+            <p class="slot-detail__product-label">Default</p>
+            <a href={`/products/${slot.defaultProduct.slug}`} class="slot-detail__product-link">
+              {slot.defaultProduct.brand.name} {slot.defaultProduct.name} — {formatPrice(slot.defaultProduct.price, slot.defaultProduct.currency)}
+            </a>
+          </div>
+          {slot.alternateProduct && (
+            <div class="slot-detail__product">
+              <p class="slot-detail__product-label">Alternative</p>
+              <a href={`/products/${slot.alternateProduct.slug}`} class="slot-detail__product-link">
+                {slot.alternateProduct.brand.name} {slot.alternateProduct.name} — {formatPrice(slot.alternateProduct.price, slot.alternateProduct.currency)}
+              </a>
+            </div>
+          )}
+          {slot.constraints && (
+            <p class="slot-detail__constraints"><strong>Constraints:</strong> {slot.constraints}</p>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Philosophy -->
+  <section class="section philosophy">
+    <div class="container--narrow">
+      <h2 class="section__heading">Why a Uniform?</h2>
+      <p class="philosophy__text">{uniform.philosophy}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .spec__title {
+    font-size: 2.5rem;
+    font-weight: 500;
+    margin-bottom: var(--space-lg);
+  }
+
+  @media (min-width: 768px) {
+    .spec__title {
+      font-size: 3.5rem;
+    }
+  }
+
+  .spec__description {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--color-gray-700);
+    margin-bottom: var(--space-xl);
+  }
+
+  .spec__meta {
+    display: flex;
+    gap: var(--space-2xl);
+    padding: var(--space-lg) 0;
+    border-top: 1px solid var(--color-gray-200);
+    border-bottom: 1px solid var(--color-gray-200);
+  }
+
+  .spec__meta-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-gray-400);
+    margin-bottom: var(--space-xs);
+  }
+
+  .spec__meta-value {
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+
+  .section__heading {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-gray-400);
+    margin-bottom: var(--space-xl);
+  }
+
+  .slot-detail {
+    padding: var(--space-xl) 0;
+    border-bottom: 1px solid var(--color-gray-200);
+  }
+
+  .slot-detail:last-child {
+    border-bottom: none;
+  }
+
+  .slot-detail__header {
+    margin-bottom: var(--space-md);
+  }
+
+  .slot-detail__type {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-gray-400);
+    margin-bottom: var(--space-xs);
+  }
+
+  .slot-detail__name {
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+
+  .slot-detail__name a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .slot-detail__name a:hover {
+    color: var(--color-gray-500);
+  }
+
+  .slot-detail__description {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-gray-700);
+    margin-bottom: var(--space-sm);
+  }
+
+  .slot-detail__rationale {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-gray-500);
+    font-style: italic;
+    margin-bottom: var(--space-md);
+  }
+
+  .slot-detail__product {
+    margin-bottom: var(--space-sm);
+  }
+
+  .slot-detail__product-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-gray-400);
+    margin-bottom: var(--space-xs);
+  }
+
+  .slot-detail__product-link {
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .slot-detail__product-link:hover {
+    color: var(--color-gray-500);
+  }
+
+  .slot-detail__constraints {
+    font-size: 0.875rem;
+    color: var(--color-gray-500);
+    margin-top: var(--space-md);
+  }
+
+  .philosophy {
+    background-color: var(--color-gray-50);
+  }
+
+  .philosophy__text {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--color-gray-700);
+  }
+</style>

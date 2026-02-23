@@ -1,0 +1,44 @@
+---
+import { formatPrice } from '../lib/affiliate';
+import type { UniformSlot } from '../lib/types';
+
+interface Props {
+  slot: UniformSlot;
+}
+
+const { slot } = Astro.props;
+const product = slot.defaultProduct;
+---
+
+<a href={`/products/${product.slug}`} class="slot-card">
+  {product.images?.[0] && (
+    <div class="slot-card__image">
+      <img
+        src={product.images[0].url}
+        alt={product.images[0].alt || product.name}
+        width={400}
+        height={500}
+        loading="lazy"
+      />
+    </div>
+  )}
+  <p class="slot-card__type">{slot.type}</p>
+  <h3 class="slot-card__name">{slot.name}</h3>
+  <p class="slot-card__product">{product.brand.name} {product.name}</p>
+  <p class="slot-card__price">{formatPrice(product.price, product.currency)}</p>
+</a>
+
+<style>
+  .slot-card__image {
+    aspect-ratio: 4 / 5;
+    background-color: var(--color-gray-100);
+    overflow: hidden;
+    margin-bottom: var(--space-md);
+  }
+
+  .slot-card__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

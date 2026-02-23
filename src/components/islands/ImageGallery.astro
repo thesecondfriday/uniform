@@ -1,0 +1,75 @@
+---
+/**
+ * Image Gallery island.
+ * Renders a main image + thumbnail strip with JS-driven switching.
+ * Minimal JS — no framework dependency.
+ */
+
+interface Image {
+  url: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+interface Props {
+  images: Image[];
+  productName: string;
+}
+
+const { images, productName } = Astro.props;
+const mainImage = images[0];
+---
+
+<div class="gallery" data-gallery>
+  <div class="gallery__main">
+    <img
+      src={mainImage?.url}
+      alt={mainImage?.alt || productName}
+      width={mainImage?.width}
+      height={mainImage?.height}
+      loading="eager"
+      data-gallery-main
+    />
+  </div>
+  {images.length > 1 && (
+    <div class="gallery__thumbs" role="listbox" aria-label={`${productName} images`}>
+      {images.map((img, i) => (
+        <button
+          class={`gallery__thumb ${i === 0 ? 'gallery__thumb--active' : ''}`}
+          data-gallery-thumb={i}
+          type="button"
+          role="option"
+          aria-selected={i === 0 ? 'true' : 'false'}
+          aria-label={`View image ${i + 1}`}
+        >
+          <img src={img.url} alt={img.alt} width={64} height={80} loading="lazy" />
+        </button>
+      ))}
+    </div>
+  )}
+</div>
+
+<script>
+  document.querySelectorAll('[data-gallery]').forEach((gallery) => {
+    const main = gallery.querySelector('[data-gallery-main]') as HTMLImageElement;
+    const thumbs = gallery.querySelectorAll('[data-gallery-thumb]');
+
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener('click', () => {
+        const img = thumb.querySelector('img');
+        if (!img || !main) return;
+
+        main.src = img.src;
+        main.alt = img.alt;
+
+        thumbs.forEach((t) => {
+          t.classList.remove('gallery__thumb--active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        thumb.classList.add('gallery__thumb--active');
+        thumb.setAttribute('aria-selected', 'true');
+      });
+    });
+  });
+</script>

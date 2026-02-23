@@ -1,0 +1,220 @@
+---
+/**
+ * Product Detail Page (PDP)
+ *
+ * The most important template in Uniform.
+ * Above the fold: ecommerce (gallery, price, sizes, buy button).
+ * Below the fold: editorial authority (overview, pros/cons, fit, rationale).
+ *
+ * All purchase actions redirect to the brand's site.
+ */
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ImageGallery from '../../components/islands/ImageGallery.astro';
+import SizeSelector from '../../components/islands/SizeSelector.astro';
+import BuyButton from '../../components/BuyButton.astro';
+import ProsCons from '../../components/ProsCons.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { getAllProducts, getProductBySlug } from '../../lib/sanity';
+import { formatPrice } from '../../lib/affiliate';
+import { productJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const products = await getAllProducts();
+  return products.map((product) => ({
+    params: { slug: product.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const product = await getProductBySlug(slug!);
+
+if (!product) {
+  return Astro.redirect('/404');
+}
+
+const canonicalUrl = `https://uniform.shop/products/${product.slug}`;
+const breadcrumbs = [
+  { name: 'Uniform', url: 'https://uniform.shop/' },
+  { name: 'The Uniform', url: 'https://uniform.shop/the-uniform' },
+  { name: product.name, url: canonicalUrl },
+];
+
+const jsonLd = [
+  productJsonLd(product, canonicalUrl),
+  breadcrumbJsonLd(breadcrumbs),
+];
+
+const slotSlugMap: Record<string, string> = {
+  pant: 'the-pant',
+  knit: 'the-knit',
+  tee: 'the-tee',
+  shoe: 'the-shoe',
+  outer: 'the-outer-layer',
+  jacket: 'the-jacket',
+  accessory: 'accessories',
+};
+
+const slotHref = `/slots/${slotSlugMap[product.slotType] || product.slotType}`;
+---
+
+<BaseLayout
+  title={product.metaTitle}
+  description={product.metaDescription}
+  canonical={canonicalUrl}
+  ogImage={product.images[0]?.url}
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <Breadcrumb items={[
+      { label: 'Uniform', href: '/' },
+      { label: 'The Uniform', href: '/the-uniform' },
+      { label: product.name },
+    ]} />
+  </div>
+
+  <!-- Above the fold: ecommerce experience -->
+  <section class="container section--sm">
+    <div class="pdp">
+      <div class="pdp__gallery">
+        <ImageGallery images={product.images} productName={product.name} />
+      </div>
+
+      <div class="pdp__info">
+        <div>
+          <p class="pdp__brand">{product.brand.name}</p>
+          <h1 class="pdp__name">{product.name}</h1>
+        </div>
+
+        <p class="pdp__price">{formatPrice(product.price, product.currency)}</p>
+
+        {product.fitNotes && (
+          <p class="pdp__fit-notes">{product.fitNotes}</p>
+        )}
+
+        {product.variants.length > 0 && (
+          <SizeSelector
+            variants={product.variants}
+            brandName={product.brand.name}
+            fallbackUrl={product.affiliateUrl}
+          />
+        )}
+
+        <BuyButton href={product.affiliateUrl} brandName={product.brand.name} />
+
+        {product.isDefault && (
+          <div class="pdp__badge">
+            <span class="pdp__badge-text">Default for <a href={slotHref}>{product.slotType}</a></span>
+          </div>
+        )}
+
+        {product.isAlternate && product.alternateReason && (
+          <div class="pdp__badge pdp__badge--alt">
+            <span class="pdp__badge-text">{product.alternateReason === 'budget' ? 'Budget' : 'Climate'} alternative</span>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider container" />
+
+  <!-- Below the fold: editorial authority -->
+  <div class="editorial">
+    {product.overview && (
+      <section class="editorial__section">
+        <h2 class="editorial__heading">Overview</h2>
+        <p class="editorial__body">{product.overview}</p>
+      </section>
+    )}
+
+    {product.whyDefault && (
+      <section class="editorial__section">
+        <h2 class="editorial__heading">Why This Is the Default</h2>
+        <p class="editorial__body">{product.whyDefault}</p>
+      </section>
+    )}
+
+    {(product.pros.length > 0 || product.cons.length > 0) && (
+      <section class="editorial__section">
+        <ProsCons pros={product.pros} cons={product.cons} />
+      </section>
+    )}
+
+    {product.whoItsFor && (
+      <section class="editorial__section">
+        <h2 class="editorial__heading">Who It's For</h2>
+        <p class="editorial__body">{product.whoItsFor}</p>
+      </section>
+    )}
+
+    {product.whoItsNotFor && (
+      <section class="editorial__section">
+        <h2 class="editorial__heading">Who It's Not For</h2>
+        <p class="editorial__body">{product.whoItsNotFor}</p>
+      </section>
+    )}
+
+    {product.tradeoffs && (
+      <section class="editorial__section">
+        <h2 class="editorial__heading">Tradeoffs</h2>
+        <p class="editorial__body">{product.tradeoffs}</p>
+      </section>
+    )}
+
+    {product.replacementGuidance && (
+      <section class="editorial__section">
+        <h2 class="editorial__heading">Replacement</h2>
+        <p class="editorial__body">{product.replacementGuidance}</p>
+      </section>
+    )}
+
+    <!-- Internal linking back to the system -->
+    <section class="editorial__section">
+      <hr class="divider" />
+      <p class="editorial__body">
+        This product fills the <strong>{product.slotType}</strong> slot in
+        <a href="/the-uniform">The Uniform</a>.
+        <a href={slotHref}>Learn why this slot exists</a>.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .pdp__fit-notes {
+    font-size: 0.875rem;
+    color: var(--color-gray-600);
+    line-height: 1.5;
+  }
+
+  .pdp__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background-color: var(--color-gray-100);
+    color: var(--color-gray-600);
+  }
+
+  .pdp__badge a {
+    text-decoration: underline;
+  }
+
+  .pdp__badge--alt {
+    background-color: #fef3c7;
+    color: #92400e;
+  }
+
+  .editorial a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .editorial a:hover {
+    color: var(--color-gray-500);
+  }
+</style>

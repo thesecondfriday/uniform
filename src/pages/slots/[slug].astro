@@ -1,0 +1,188 @@
+---
+/**
+ * Slot Page — curated category pages.
+ * Shows at most 1–2 products. Explains why the slot exists. Funnels to PDPs.
+ * e.g. /slots/the-pant, /slots/the-shoe
+ */
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getAllSlots, getSlotBySlug } from '../../lib/sanity';
+import { breadcrumbJsonLd } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const slots = await getAllSlots();
+  return slots.map((slot) => ({
+    params: { slug: slot.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const slot = await getSlotBySlug(slug!);
+
+if (!slot) {
+  return Astro.redirect('/404');
+}
+
+const canonicalUrl = `https://uniform.shop/slots/${slot.slug}`;
+const jsonLd = [
+  breadcrumbJsonLd([
+    { name: 'Uniform', url: 'https://uniform.shop/' },
+    { name: 'The Uniform', url: 'https://uniform.shop/the-uniform' },
+    { name: slot.name, url: canonicalUrl },
+  ]),
+];
+
+const products = [slot.defaultProduct];
+if (slot.alternateProduct) {
+  products.push(slot.alternateProduct);
+}
+---
+
+<BaseLayout
+  title={`${slot.name} — ${slot.defaultProduct.brand.name} ${slot.defaultProduct.name} | Uniform`}
+  description={slot.description}
+  canonical={canonicalUrl}
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <Breadcrumb items={[
+      { label: 'Uniform', href: '/' },
+      { label: 'The Uniform', href: '/the-uniform' },
+      { label: slot.name },
+    ]} />
+  </div>
+
+  <!-- Slot Intro -->
+  <section class="section">
+    <div class="container--narrow">
+      <p class="slot__type">{slot.type}</p>
+      <h1 class="slot__title">{slot.name}</h1>
+      <p class="slot__description">{slot.description}</p>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="section--sm">
+    <div class="container">
+      <div class="slot__products">
+        {products.map((product) => (
+          <div class="slot__product-wrapper">
+            <ProductCard product={product} />
+            {product.isDefault && (
+              <p class="slot__product-badge">Default</p>
+            )}
+            {product.isAlternate && product.alternateReason && (
+              <p class="slot__product-badge slot__product-badge--alt">
+                {product.alternateReason === 'budget' ? 'Budget' : 'Climate'} alternative
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Rationale & Constraints -->
+  <section class="section">
+    <div class="container--narrow">
+      {slot.rationale && (
+        <div class="editorial__section">
+          <h2 class="editorial__heading">Why This Slot Exists</h2>
+          <p class="editorial__body">{slot.rationale}</p>
+        </div>
+      )}
+
+      {slot.constraints && (
+        <div class="editorial__section">
+          <h2 class="editorial__heading">Constraints</h2>
+          <p class="editorial__body">{slot.constraints}</p>
+        </div>
+      )}
+
+      <div class="editorial__section">
+        <hr class="divider" />
+        <p class="editorial__body">
+          This slot is part of <a href="/the-uniform">The Uniform</a> — a system of {6} essential pieces that work together.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .slot__type {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-gray-400);
+    margin-bottom: var(--space-sm);
+  }
+
+  .slot__title {
+    font-size: 2.5rem;
+    font-weight: 500;
+    margin-bottom: var(--space-lg);
+  }
+
+  @media (min-width: 768px) {
+    .slot__title {
+      font-size: 3rem;
+    }
+  }
+
+  .slot__description {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--color-gray-700);
+  }
+
+  .slot__products {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2xl);
+    max-width: 800px;
+  }
+
+  @media (min-width: 640px) {
+    .slot__products {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .slot__product-wrapper {
+    position: relative;
+  }
+
+  .slot__product-badge {
+    display: inline-block;
+    margin-top: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background-color: var(--color-gray-100);
+    color: var(--color-gray-600);
+  }
+
+  .slot__product-badge--alt {
+    background-color: #fef3c7;
+    color: #92400e;
+  }
+
+  .editorial__section {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .editorial__section a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .editorial__section a:hover {
+    color: var(--color-gray-500);
+  }
+</style>
